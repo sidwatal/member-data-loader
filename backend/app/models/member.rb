@@ -2,7 +2,7 @@ class Member < ApplicationRecord
   has_many :conditions
   has_many :medications
 
-  validates :member_id, presence: true,
+  validates :member_external_id, presence: true,
             format: { with: /\A[A-Za-z0-9]{8}\z/, allow_blank: true,
                       message: "must be exactly 8 alphanumeric characters" }
   validates :first_name, :last_name, :date_of_birth, :address1, :city, presence: true

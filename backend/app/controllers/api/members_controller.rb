@@ -1,7 +1,7 @@
 module Api
   class MembersController < ApplicationController
     SORTS = {
-      "member_id" => :member_id,
+      "member_external_id" => :member_external_id,
       "first_name" => :first_name,
       "last_name" => :last_name,
       "date_of_birth" => :date_of_birth,
@@ -15,7 +15,7 @@ module Api
       if q.present?
         term = "%#{ActiveRecord::Base.sanitize_sql_like(q)}%"
         scope = scope.where(
-          "member_id LIKE :q ESCAPE '\\' OR first_name LIKE :q ESCAPE '\\' OR last_name LIKE :q ESCAPE '\\'",
+          "member_external_id LIKE :q ESCAPE '\\' OR first_name LIKE :q ESCAPE '\\' OR last_name LIKE :q ESCAPE '\\'",
           q: term
         )
       end
@@ -42,7 +42,7 @@ module Api
 
     private
 
-    # member_id is deliberately not permitted: the business identity changes
+    # member_external_id is deliberately not permitted: the business identity changes
     # only through file loads, where quad-match overwrites handle it.
     def member_params
       params.require(:member).permit(:first_name, :last_name, :date_of_birth,

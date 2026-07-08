@@ -29,7 +29,7 @@ namespace :sample_data do
     end
 
     row = ->(m) do
-      [m.member_id, m.first_name, m.last_name, m.date_of_birth.iso8601, m.gender, m.language.to_s,
+      [m.member_external_id, m.first_name, m.last_name, m.date_of_birth.iso8601, m.gender, m.language.to_s,
        m.phone, m.address1, m.address2.to_s, m.city, m.state, m.zip, m.email.to_s]
     end
 
@@ -37,19 +37,19 @@ namespace :sample_data do
     # member. Primary files must be 100% valid — all-or-nothing loading would
     # reject a file containing any bad row, so designed failures live in the
     # *_invalid_rows files below.
-    members = (1..40).map { |i| FactoryBot.build(:member, member_id: format("M%07d", i)) }
+    members = (1..40).map { |i| FactoryBot.build(:member, member_external_id: format("M%07d", i)) }
     write.("members.csv", member_header, members.map(&row))
 
     # First 30 get conditions, last 30 get medications: some members have both,
     # some one, some neither. Active cycles true/false/blank (blank -> false).
     actives = ["true", "false", ""].cycle
     condition_rows = members.first(30).zip(diagnoses.cycle).map do |m, (diagnosis, code)|
-      [m.member_id, diagnosis, code, actives.next]
+      [m.member_external_id, diagnosis, code, actives.next]
     end
     write.("conditions.csv", condition_header, condition_rows)
 
     medication_rows = members.last(30).zip(meds.cycle).map do |m, (name, code, dose, route, freq)|
-      [m.member_id, name, code, dose, route, freq]
+      [m.member_external_id, name, code, dose, route, freq]
     end
     write.("medications.csv", medication_header, medication_rows)
 
@@ -62,20 +62,20 @@ namespace :sample_data do
       c
     end
     renamed = members[5].dup
-    renamed.member_id = "ZZ99YY88"
+    renamed.member_external_id = "ZZ99YY88"
     write.("members_update.csv", member_header, (changed + [renamed]).map(&row))
 
     # Good rows first, two bad rows at the end. Each bad row carries several
     # defects, demoing that every error on every row is reported at once.
-    bad_one = row.(FactoryBot.build(:member, member_id: "M0000104", last_name: "",
+    bad_one = row.(FactoryBot.build(:member, member_external_id: "M0000104", last_name: "",
                                              phone: "not-a-phone", state: "Texas"))
-    bad_two = row.(FactoryBot.build(:member, member_id: "M0000105", zip: "",
+    bad_two = row.(FactoryBot.build(:member, member_external_id: "M0000105", zip: "",
                                              email: "not-an-email"))
     bad_two[3] = "07/08/1990" # date must be YYYY-MM-DD
     write.("members_invalid_rows.csv", member_header, [
-      row.(FactoryBot.build(:member, member_id: "M0000101")),
-      row.(FactoryBot.build(:member, member_id: "M0000102")),
-      row.(FactoryBot.build(:member, member_id: "M0000103")),
+      row.(FactoryBot.build(:member, member_external_id: "M0000101")),
+      row.(FactoryBot.build(:member, member_external_id: "M0000102")),
+      row.(FactoryBot.build(:member, member_external_id: "M0000103")),
       bad_one,
       bad_two,
     ])

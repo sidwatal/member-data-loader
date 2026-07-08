@@ -17,6 +17,6 @@ module ResolvesMember
   def resolve_member_from_external_id
     return if external_member_id.blank?
 
-    self.member = Member.find_by(member_id: external_member_id)
+    self.member = Member.find_by(member_external_id: external_member_id)
   end
 end

@@ -3,7 +3,7 @@ class CsvImporter
   # header check, row parsing, and error naming.
   HEADERS = {
     "members" => {
-      "Member ID" => :member_id, "First Name" => :first_name, "Last Name" => :last_name,
+      "Member ID" => :member_external_id, "First Name" => :first_name, "Last Name" => :last_name,
       "Date of Birth" => :date_of_birth, "Gender" => :gender, "Language" => :language,
       "Phone" => :phone, "Address 1" => :address1, "Address 2" => :address2,
       "City" => :city, "State" => :state, "Zip" => :zip, "Email" => :email,
@@ -157,10 +157,10 @@ class CsvImporter
   # the ResolvesMember concern and runs when records validate/save.
   def find_existing(attrs)
     if @file_type == "members"
-      Member.find_by(member_id: attrs[:member_id]) ||
+      Member.find_by(member_external_id: attrs[:member_external_id]) ||
         Member.find_by(attrs.slice(:first_name, :last_name, :date_of_birth, :gender))
     else
-      member = Member.find_by(member_id: attrs[:external_member_id])
+      member = Member.find_by(member_external_id: attrs[:external_member_id])
       @model.find_by(member: member, code: attrs[:code])
     end
   end

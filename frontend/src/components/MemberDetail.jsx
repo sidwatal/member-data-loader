@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { getJSON, sendJSON } from '../api'
 
 const MEMBER_FIELDS = [
-  { label: 'Member ID', key: 'member_id', readOnly: true },
+  { label: 'Member ID', key: 'member_external_id', readOnly: true },
   { label: 'First Name', key: 'first_name' },
   { label: 'Last Name', key: 'last_name' },
   { label: 'Date of Birth', key: 'date_of_birth', type: 'date' },

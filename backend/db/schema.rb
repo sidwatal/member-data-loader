@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_07_08_210700) do
+ActiveRecord::Schema[8.1].define(version: 2026_07_08_215116) do
   create_table "conditions", force: :cascade do |t|
     t.boolean "active", default: false, null: false
     t.string "code", null: false
@@ -45,12 +45,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_07_08_210700) do
     t.string "language"
     t.string "last_name", null: false
     t.datetime "loaded_at", null: false
-    t.string "member_id", null: false
+    t.string "member_external_id", null: false
     t.string "phone", null: false
     t.string "state", null: false
     t.datetime "updated_at", null: false
     t.string "zip", null: false
-    t.index ["member_id"], name: "index_members_on_member_id", unique: true
+    t.index ["member_external_id"], name: "index_members_on_member_external_id", unique: true
   end
 
   create_table "uploads", force: :cascade do |t|

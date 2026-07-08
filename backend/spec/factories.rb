@@ -1,6 +1,6 @@
 FactoryBot.define do
   factory :member do
-    sequence(:member_id) { |n| format("T%07d", n) }
+    sequence(:member_external_id) { |n| format("T%07d", n) }
     first_name { Faker::Name.first_name }
     last_name { Faker::Name.last_name }
     date_of_birth { Faker::Date.birthday(min_age: 18, max_age: 85) }

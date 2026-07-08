@@ -184,7 +184,7 @@ RSpec.describe CsvImporter do
       end
 
       context "with a medications file" do
-        let!(:member) { create(:member, member_id: "AB12CD34") }
+        let!(:member) { create(:member, member_external_id: "AB12CD34") }
         let(:file_type) { "medications" }
         let(:content) do
           medications_csv(
@@ -202,7 +202,7 @@ RSpec.describe CsvImporter do
       end
 
       context "with boolean Active values" do
-        let!(:member) { create(:member, member_id: "AB12CD34") }
+        let!(:member) { create(:member, member_external_id: "AB12CD34") }
         let(:file_type) { "conditions" }
         let(:content) do
           conditions_csv(
@@ -257,7 +257,7 @@ RSpec.describe CsvImporter do
         import("members", members_csv(member_row(id: "ZZ99YY88")))
 
         expect(Member.count).to eq(1)
-        expect(Member.last.member_id).to eq("ZZ99YY88")
+        expect(Member.last.member_external_id).to eq("ZZ99YY88")
       end
     end
 
@@ -269,7 +269,7 @@ RSpec.describe CsvImporter do
       end
 
       it "keeps children attached through the rename" do
-        expect(Member.last.member_id).to eq("ZZ99YY88")
+        expect(Member.last.member_external_id).to eq("ZZ99YY88")
         expect(Member.last.conditions.pluck(:code)).to eq(["E78.5"])
       end
 
@@ -284,7 +284,7 @@ RSpec.describe CsvImporter do
         errors, = import("members", members_csv(member_row))
 
         expect(errors).to be_empty
-        expect(Member.last.member_id).to eq("AB12CD34")
+        expect(Member.last.member_external_id).to eq("AB12CD34")
         expect(Member.last.conditions.pluck(:code)).to eq(["E78.5"])
       end
     end
@@ -303,13 +303,13 @@ RSpec.describe CsvImporter do
         ))
 
         expect(Member.count).to eq(2)
-        expect(Member.find_by(member_id: "AB12CD34").city).to eq("Dallas")
-        expect(Member.find_by(member_id: "CD34EF56").city).to eq("Austin")
+        expect(Member.find_by(member_external_id: "AB12CD34").city).to eq("Dallas")
+        expect(Member.find_by(member_external_id: "CD34EF56").city).to eq("Austin")
       end
     end
 
     context "when a condition row matches on (member, code)" do
-      let!(:member) { create(:member, member_id: "AB12CD34") }
+      let!(:member) { create(:member, member_external_id: "AB12CD34") }
 
       before { import("conditions", conditions_csv("AB12CD34,Type 2 diabetes,E11.9,true")) }
 

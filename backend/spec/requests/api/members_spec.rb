@@ -21,7 +21,7 @@ RSpec.describe "Api::Members", type: :request do
 
     context "when searching" do
       let!(:zelda) { create(:member, first_name: "Zelda", last_name: "Zimmer") }
-      let!(:plain) { create(:member, member_id: "T0000002", first_name: "Plain", last_name: "Person") }
+      let!(:plain) { create(:member, member_external_id: "T0000002", first_name: "Plain", last_name: "Person") }
 
       it "matches on first or last name" do
         get "/api/members", params: { q: "zelda" }
@@ -33,7 +33,7 @@ RSpec.describe "Api::Members", type: :request do
       it "matches on member id" do
         get "/api/members", params: { q: "T0000002" }
 
-        expect(response.parsed_body["records"].first["member_id"]).to eq("T0000002")
+        expect(response.parsed_body["records"].first["member_external_id"]).to eq("T0000002")
       end
     end
 
@@ -71,13 +71,13 @@ RSpec.describe "Api::Members", type: :request do
     end
 
     it "does not allow the member id to change" do
-      original_member_id = member.member_id
+      original_member_external_id = member.member_external_id
 
       patch "/api/members/#{member.id}",
-            params: { member: { member_id: "ZZ11XX22", city: "Newtown" } }, as: :json
+            params: { member: { member_external_id: "ZZ11XX22", city: "Newtown" } }, as: :json
 
       expect(response).to have_http_status(:ok)
-      expect(member.reload.member_id).to eq(original_member_id)
+      expect(member.reload.member_external_id).to eq(original_member_external_id)
       expect(member.city).to eq("Newtown")
     end
   end
@@ -91,7 +91,7 @@ RSpec.describe "Api::Members", type: :request do
 
     it "includes the member's conditions and medications" do
       body = response.parsed_body
-      expect(body["member_id"]).to eq(member.member_id)
+      expect(body["member_external_id"]).to eq(member.member_external_id)
       expect(body["conditions"].map { |c| c["code"] }).to eq(["E11.9"])
       expect(body["medications"].map { |m| m["medication"] }).to eq(["Metformin"])
     end

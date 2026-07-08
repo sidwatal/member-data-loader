@@ -10,7 +10,7 @@ export function formatAddress(member) {
 }
 
 const COLUMNS = [
-  { key: 'member_id', label: 'Member ID', nowrap: true, sortable: true },
+  { key: 'member_external_id', label: 'Member ID', nowrap: true, sortable: true },
   { key: 'first_name', label: 'First Name', sortable: true },
   { key: 'last_name', label: 'Last Name', sortable: true },
   // Rendered as the raw YYYY-MM-DD string: a date-only string through
