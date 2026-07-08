@@ -221,6 +221,22 @@ RSpec.describe CsvImporter do
     end
   end
 
+  describe "load order" do
+    context "when children load before their member" do
+      before do
+        import("conditions", conditions_csv("AB12CD34,Type 2 diabetes,E11.9,true"))
+        import("medications", medications_csv("AB12CD34,Metformin,0093-1048-01,500 mg,oral,daily"))
+        import("members", members_csv(member_row))
+      end
+
+      it "links the waiting orphans when the member arrives" do
+        member = Member.last
+        expect(member.conditions.pluck(:code)).to eq(["E11.9"])
+        expect(member.medications.pluck(:code)).to eq(["0093-1048-01"])
+      end
+    end
+  end
+
   describe "dedup and overwrite" do
     context "when a row matches an existing member id" do
       before { import("members", members_csv(member_row)) }
@@ -268,9 +284,18 @@ RSpec.describe CsvImporter do
         import("members", members_csv(member_row(id: "ZZ99YY88")))
       end
 
-      it "keeps children attached through the rename" do
+      it "keeps children attached and re-syncs their stored member id" do
         expect(Member.last.member_external_id).to eq("ZZ99YY88")
         expect(Member.last.conditions.pluck(:code)).to eq(["E78.5"])
+        expect(Condition.last.member_external_id).to eq("ZZ99YY88")
+      end
+
+      it "loads a stale child file naming the old id as an orphan" do
+        errors, = import("conditions", conditions_csv("AB12CD34,Hyperlipidemia,E78.5,true"))
+
+        expect(errors).to be_empty
+        expect(Condition.count).to eq(2)
+        expect(Condition.where(member: nil).pluck(:member_external_id)).to eq(["AB12CD34"])
       end
 
       it "supports renaming back, children intact" do
@@ -279,6 +304,25 @@ RSpec.describe CsvImporter do
         expect(errors).to be_empty
         expect(Member.last.member_external_id).to eq("AB12CD34")
         expect(Member.last.conditions.pluck(:code)).to eq(["E78.5"])
+      end
+    end
+
+    context "when a rename collides with orphans under the new id" do
+      before do
+        import("members", members_csv(member_row))
+        import("conditions", conditions_csv("AB12CD34,Type 2 diabetes,E11.9,true"))
+        import("conditions", conditions_csv(
+          "ZZ99YY88,Stale duplicate,E11.9,false",
+          "ZZ99YY88,Essential hypertension,I10,true"
+        ))
+        import("members", members_csv(member_row(id: "ZZ99YY88")))
+      end
+
+      it "keeps the member's own record and claims the rest" do
+        member = Member.last
+        expect(member.conditions.pluck(:code)).to contain_exactly("E11.9", "I10")
+        expect(member.conditions.find_by(code: "E11.9").diagnosis).to eq("Type 2 diabetes")
+        expect(Condition.count).to eq(2)
       end
     end
 
