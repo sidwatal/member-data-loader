@@ -115,6 +115,7 @@ namespace :sample_data do
     write.("conditions_invalid_rows.csv", condition_headers, [
       ["M0000001", "", "E11.9", "true"],
       ["M0000002", "Hypertension", "", ""],
+      ["M9999999", "Unknown member reference", "E11.9", "true"],
     ])
     write.("medications_invalid_rows.csv", medication_headers, [
       ["M0000001", "", "0093-1048-01", "", "", ""],

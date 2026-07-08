@@ -1,3 +1,4 @@
 Member ID,Diagnosis,Code,Active
 M0000001,"",E11.9,true
 M0000002,Hypertension,"",""
+M9999999,Unknown member reference,E11.9,true

@@ -11,10 +11,7 @@ module Api
 
     def show
       member = Member.find(params[:id])
-      render json: member.as_json.merge(
-        conditions: member.conditions.as_json,
-        medications: member.medications.as_json
-      )
+      render json: member.as_json(include: [:conditions, :medications])
     end
   end
 end

@@ -117,6 +117,25 @@ RSpec.describe CsvImporter do
           expect(errors).to eq(["Row 2: Date of Birth is not a valid date (YYYY-MM-DD)"])
         end
       end
+
+      context "when a child row references an unknown member" do
+        let(:file_type) { "conditions" }
+        let(:content) { conditions_csv("M9999999,Hyperlipidemia,E78.5,true") }
+
+        it "names the unmatched member id" do
+          expect(errors).to eq(["Row 2: Member ID M9999999 does not match any existing member"])
+          expect(Condition.count).to eq(0)
+        end
+      end
+
+      context "when a child row has a blank member id" do
+        let(:file_type) { "conditions" }
+        let(:content) { conditions_csv(",Hyperlipidemia,E78.5,true") }
+
+        it "reports the blank" do
+          expect(errors).to eq(["Row 2: Member ID can't be blank"])
+        end
+      end
     end
 
     describe "loading" do
@@ -152,6 +171,7 @@ RSpec.describe CsvImporter do
       end
 
       context "with boolean Active values" do
+        let!(:member) { create(:member, member_id: "AB12CD34") }
         let(:file_type) { "conditions" }
         let(:content) do
           conditions_csv(
@@ -160,10 +180,11 @@ RSpec.describe CsvImporter do
           )
         end
 
-        it "treats blank as false and recognizes true values" do
+        it "treats blank as false, recognizes true, and attaches to the member" do
           expect(errors).to be_empty
           expect(Condition.find_by(code: "E11.9").active).to be(false)
           expect(Condition.find_by(code: "I10").active).to be(true)
+          expect(member.conditions.count).to eq(2)
         end
       end
     end
@@ -207,36 +228,33 @@ RSpec.describe CsvImporter do
         expect(Member.count).to eq(1)
         expect(Member.last.member_id).to eq("ZZ99YY88")
       end
-
-      context "with existing conditions and medications" do
-        let!(:condition) { create(:condition, member_id: "AB12CD34") }
-        let!(:medication) { create(:medication, member_id: "AB12CD34") }
-
-        it "re-keys them to the new member id" do
-          import("members", members_csv(member_row(id: "ZZ99YY88")))
-
-          expect(condition.reload.member_id).to eq("ZZ99YY88")
-          expect(medication.reload.member_id).to eq("ZZ99YY88")
-          expect(Member.last.conditions.count).to eq(1)
-        end
-      end
     end
 
-    context "when a stale child file was re-uploaded after a rename" do
+    context "when a member's id was renamed" do
       before do
         import("members", members_csv(member_row))
         import("conditions", conditions_csv("AB12CD34,Hyperlipidemia,E78.5,true"))
         import("members", members_csv(member_row(id: "ZZ99YY88")))
-        import("conditions", conditions_csv("AB12CD34,Hyperlipidemia,E78.5,true"))
       end
 
-      it "renames back over the stale orphan instead of crashing" do
+      it "keeps children attached through the rename" do
+        expect(Member.last.member_id).to eq("ZZ99YY88")
+        expect(Member.last.conditions.pluck(:code)).to eq(["E78.5"])
+      end
+
+      it "rejects a stale child file naming the old member id" do
+        errors, = import("conditions", conditions_csv("AB12CD34,Hyperlipidemia,E78.5,true"))
+
+        expect(errors).to eq(["Row 2: Member ID AB12CD34 does not match any existing member"])
+        expect(Condition.count).to eq(1)
+      end
+
+      it "supports renaming back, children intact" do
         errors, = import("members", members_csv(member_row))
 
         expect(errors).to be_empty
         expect(Member.last.member_id).to eq("AB12CD34")
-        expect(Condition.where(code: "E78.5").count).to eq(1)
-        expect(Condition.find_by(code: "E78.5").member_id).to eq("AB12CD34")
+        expect(Member.last.conditions.pluck(:code)).to eq(["E78.5"])
       end
     end
 
@@ -259,7 +277,9 @@ RSpec.describe CsvImporter do
       end
     end
 
-    context "when a condition row matches on (member id, code)" do
+    context "when a condition row matches on (member, code)" do
+      let!(:member) { create(:member, member_id: "AB12CD34") }
+
       before { import("conditions", conditions_csv("AB12CD34,Type 2 diabetes,E11.9,true")) }
 
       it "overwrites, making re-uploads idempotent" do

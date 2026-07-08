@@ -10,13 +10,13 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_07_08_151746) do
+ActiveRecord::Schema[8.1].define(version: 2026_07_08_184836) do
   create_table "conditions", force: :cascade do |t|
     t.boolean "active", default: false, null: false
     t.string "code", null: false
     t.datetime "created_at", null: false
     t.string "diagnosis", null: false
-    t.string "member_id", null: false
+    t.integer "member_id", null: false
     t.datetime "updated_at", null: false
     t.index ["member_id", "code"], name: "index_conditions_on_member_id_and_code", unique: true
   end
@@ -27,7 +27,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_07_08_151746) do
     t.string "dosage"
     t.string "frequency"
     t.string "medication", null: false
-    t.string "member_id", null: false
+    t.integer "member_id", null: false
     t.string "route"
     t.datetime "updated_at", null: false
     t.index ["member_id", "code"], name: "index_medications_on_member_id_and_code", unique: true
@@ -58,4 +58,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_07_08_151746) do
     t.string "file_type", null: false
     t.datetime "updated_at", null: false
   end
+
+  add_foreign_key "conditions", "members"
+  add_foreign_key "medications", "members"
 end

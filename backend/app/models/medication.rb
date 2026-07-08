@@ -1,3 +1,5 @@
 class Medication < ApplicationRecord
-  validates :member_id, :medication, :code, presence: true
+  include ResolvesMember
+
+  validates :medication, :code, presence: true
 end

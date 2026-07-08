@@ -1,8 +1,6 @@
 class Member < ApplicationRecord
-  # Business-key join: conditions/medications reference member_id (no FK),
-  # so files can load in any order.
-  has_many :conditions,  primary_key: :member_id, foreign_key: :member_id
-  has_many :medications, primary_key: :member_id, foreign_key: :member_id
+  has_many :conditions
+  has_many :medications
 
   validates :member_id, presence: true,
             format: { with: /\A[A-Za-z0-9]{8}\z/, allow_blank: true,

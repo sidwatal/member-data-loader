@@ -17,14 +17,14 @@ FactoryBot.define do
   end
 
   factory :condition do
-    member_id { "AB12CD34" }
+    member
     diagnosis { "Type 2 diabetes mellitus" }
     sequence(:code) { |n| "E11.#{n}" }
     active { false }
   end
 
   factory :medication do
-    member_id { "AB12CD34" }
+    member
     medication { "Metformin" }
     sequence(:code) { |n| format("0093-1048-%02d", n % 100) }
   end

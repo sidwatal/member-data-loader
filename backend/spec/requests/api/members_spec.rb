@@ -40,8 +40,8 @@ RSpec.describe "Api::Members", type: :request do
 
   describe "GET /api/members/:id" do
     let(:member) { create(:member) }
-    let!(:condition) { create(:condition, member_id: member.member_id, code: "E11.9") }
-    let!(:medication) { create(:medication, member_id: member.member_id, medication: "Metformin") }
+    let!(:condition) { create(:condition, member: member, code: "E11.9") }
+    let!(:medication) { create(:medication, member: member, medication: "Metformin") }
 
     before { get "/api/members/#{member.id}" }
 

@@ -1,3 +1,5 @@
 class Condition < ApplicationRecord
-  validates :member_id, :diagnosis, :code, presence: true
+  include ResolvesMember
+
+  validates :diagnosis, :code, presence: true
 end

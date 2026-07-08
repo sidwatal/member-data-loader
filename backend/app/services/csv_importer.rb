@@ -9,10 +9,10 @@ class CsvImporter
       "City" => :city, "State" => :state, "Zip" => :zip, "Email" => :email,
     },
     "conditions" => {
-      "Member ID" => :member_id, "Diagnosis" => :diagnosis, "Code" => :code, "Active" => :active,
+      "Member ID" => :external_member_id, "Diagnosis" => :diagnosis, "Code" => :code, "Active" => :active,
     },
     "medications" => {
-      "Member ID" => :member_id, "Medication" => :medication, "Code" => :code,
+      "Member ID" => :external_member_id, "Medication" => :medication, "Code" => :code,
       "Dosage" => :dosage, "Route" => :route, "Frequency" => :frequency,
     },
   }.freeze
@@ -84,6 +84,8 @@ class CsvImporter
 
       messages = record.errors.filter_map do |error|
         next if bad_date && error.attribute == :date_of_birth
+        # The concern left member nil: name the external id, not "Member must exist".
+        next member_error_message(row_number, record) if error.attribute == :member
         "Row #{row_number}: #{@headers.key(error.attribute) || 'Record'} #{error.message}"
       end
       # An unparseable date was nil'd in coercion; report what was actually
@@ -101,7 +103,6 @@ class CsvImporter
       @data_rows.each do |row|
         attrs, _ = row_attrs(row)
         record = find_existing(attrs) || @model.new
-        rekey_children(record.member_id, attrs[:member_id]) if rekey_needed?(record, attrs)
         # Assigns every column including nils — "overwrite" means full replace,
         # so a blank in the new file clears the stored value.
         record.assign_attributes(attrs)
@@ -132,34 +133,27 @@ class CsvImporter
     [attrs, bad_date]
   end
 
+  def member_error_message(row_number, record)
+    external_id = record.external_member_id
+    if external_id.blank?
+      "Row #{row_number}: Member ID can't be blank"
+    else
+      "Row #{row_number}: Member ID #{external_id} does not match any existing member"
+    end
+  end
+
   # The spec's dedup, overwrite on match. Members: by Member ID first, else
   # the identity quad — a row matching two different members via the two keys
-  # resolves in the ID match's favor. Children: (member_id, code), which makes
-  # re-uploading the same file idempotent.
+  # resolves in the ID match's favor. Children: (member, code), which makes
+  # re-uploading the same file idempotent. Member resolution itself lives in
+  # the ResolvesMember concern and runs when records validate/save.
   def find_existing(attrs)
     if @file_type == "members"
       Member.find_by(member_id: attrs[:member_id]) ||
         Member.find_by(attrs.slice(:first_name, :last_name, :date_of_birth, :gender))
     else
-      @model.find_by(member_id: attrs[:member_id], code: attrs[:code])
-    end
-  end
-
-  # An identity-matched overwrite can change a member's ID; conditions and
-  # medications are joined by the ID string (no FK), so they must follow or
-  # they'd silently detach. Same transaction as the rename.
-  def rekey_needed?(record, attrs)
-    @file_type == "members" && record.persisted? && record.member_id != attrs[:member_id]
-  end
-
-  def rekey_children(old_id, new_id)
-    [Condition, Medication].each do |model|
-      # Stale re-uploads can leave orphans already keyed (new_id, code); the
-      # member's current rows win over them — same newest-data-wins rule as
-      # everywhere else.
-      moving_codes = model.where(member_id: old_id).select(:code)
-      model.where(member_id: new_id, code: moving_codes).delete_all
-      model.where(member_id: old_id).update_all(member_id: new_id)
+      member = Member.find_by(member_id: attrs[:external_member_id])
+      @model.find_by(member: member, code: attrs[:code])
     end
   end
 end
