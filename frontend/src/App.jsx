@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import FilesTab from './components/FilesTab'
+import DataTab from './components/DataTab'
 
 export default function App() {
   const [tab, setTab] = useState('files')
@@ -15,7 +16,7 @@ export default function App() {
           Data
         </button>
       </nav>
-      {tab === 'files' ? <FilesTab /> : <p>Data tab arrives in the next commit.</p>}
+      {tab === 'files' ? <FilesTab /> : <DataTab />}
     </main>
   )
 }
