@@ -88,7 +88,9 @@ export default function DataTable({
           {rows.map((row) => (
             <tr key={row.id}>
               {columns.map((column) => (
-                <td key={column.key}>{cellContent(row, column)}</td>
+                <td key={column.key} className={column.nowrap ? 'nowrap' : undefined}>
+                  {cellContent(row, column)}
+                </td>
               ))}
               {onRowAction && (
                 <td>

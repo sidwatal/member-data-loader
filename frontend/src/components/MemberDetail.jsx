@@ -27,7 +27,7 @@ export default function MemberDetail({ id, onBack }) {
   if (!member) return <p>Loading…</p>
 
   return (
-    <section>
+    <section className="card">
       <button onClick={onBack}>‹ Back to members</button>
       <h3>
         {member.first_name} {member.last_name}

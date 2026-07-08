@@ -10,19 +10,20 @@ export function formatAddress(member) {
 }
 
 const COLUMNS = [
-  { key: 'member_id', label: 'Member ID' },
-  { key: 'first_name', label: 'First Name' },
-  { key: 'last_name', label: 'Last Name' },
+  { key: 'member_id', label: 'Member ID', nowrap: true, sortable: true },
+  { key: 'first_name', label: 'First Name', sortable: true },
+  { key: 'last_name', label: 'Last Name', sortable: true },
   // Rendered as the raw YYYY-MM-DD string: a date-only string through
   // new Date() parses as UTC midnight and shifts a day west of UTC.
-  { key: 'date_of_birth', label: 'Date of Birth' },
-  { key: 'gender', label: 'Gender' },
-  { key: 'phone', label: 'Phone' },
+  { key: 'date_of_birth', label: 'Date of Birth', nowrap: true, sortable: true },
+  { key: 'gender', label: 'Gender', sortable: true },
+  { key: 'phone', label: 'Phone', nowrap: true },
   { key: 'address', label: 'Address', render: formatAddress },
   {
     key: 'updated_at',
     label: 'Date Loaded',
-    render: (member) => new Date(member.updated_at).toLocaleString(),
+    sortable: true,
+    render: (member) => new Date(member.updated_at).toLocaleDateString(),
   },
 ]
 
@@ -34,7 +35,7 @@ export default function DataTab() {
   return (
     <>
       {selectedId && <MemberDetail id={selectedId} onBack={() => setSelectedId(null)} />}
-      <div hidden={selectedId != null}>
+      <div className="card" hidden={selectedId != null}>
         <DataTable
           path="/members"
           columns={COLUMNS}

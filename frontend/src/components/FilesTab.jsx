@@ -15,6 +15,7 @@ const COLUMNS = [
     key: 'created_at',
     label: 'Date Loaded',
     sortable: true,
+    nowrap: true,
     render: (upload) => new Date(upload.created_at).toLocaleString(),
   },
 ]
@@ -59,7 +60,7 @@ export default function FilesTab() {
   }
 
   return (
-    <section>
+    <section className="card">
       <form onSubmit={handleUpload} className="upload-form">
         <select value={fileType} onChange={(event) => setFileType(event.target.value)}>
           {FILE_TYPES.map((type) => (
