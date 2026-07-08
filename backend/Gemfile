@@ -21,6 +21,7 @@ gem "tzinfo-data", platforms: %i[ windows jruby ]
 gem "bootsnap", require: false
 
 group :development, :test do
+  gem "factory_bot_rails"
   gem "faker"
   gem "rspec-rails"
 end
@@ -41,3 +42,5 @@ group :development, :test do
   # Omakase Ruby styling [https://github.com/rails/rubocop-rails-omakase/]
   gem "rubocop-rails-omakase", require: false
 end
+
+gem "pagy", "~> 43.5"

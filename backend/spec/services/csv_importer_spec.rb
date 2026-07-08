@@ -25,169 +25,232 @@ RSpec.describe CsvImporter do
     (["Member ID,Diagnosis,Code,Active"] + rows).join("\n")
   end
 
-  def medications_csv(*rows)
-    (["Member ID,Medication,Code,Dosage,Route,Frequency"] + rows).join("\n")
-  end
+  describe "#call" do
+    subject(:errors) { import_result.first }
 
-  describe "structural errors" do
-    it "rejects a file that is not valid CSV" do
-      errors, = import("members", %(Member ID,First Name\n"unclosed))
-      expect(errors.first).to start_with("File is not valid CSV")
-      expect(Upload.count).to eq(0)
+    let(:import_result) { import(file_type, content) }
+    let(:importer) { import_result.last }
+    let(:file_type) { "members" }
+
+    describe "structural validation" do
+      context "when the file is not parseable CSV" do
+        let(:content) { %(Member ID,First Name\n"unclosed) }
+
+        it "rejects with a not-valid-CSV error and records nothing" do
+          expect(errors.first).to start_with("File is not valid CSV")
+          expect(Upload.count).to eq(0)
+        end
+      end
+
+      context "when the input is binary" do
+        let(:content) { "\x89PNG\r\n\x1a\n\xFF\xFE".b }
+
+        it "rejects instead of raising" do
+          expect(errors.first).to start_with("File is not valid CSV")
+        end
+      end
+
+      context "when a row has the wrong number of columns" do
+        let(:content) { members_csv(member_row, "AB12CD34,Mary") }
+
+        it "names the row and both counts" do
+          expect(errors).to eq(["Row 3 has 2 columns; expected 13"])
+          expect(Member.count).to eq(0)
+        end
+      end
+
+      context "when headers are incorrect" do
+        let(:content) { "Member ID,Wrong Header\nAB12CD34,x" }
+
+        it "shows expected and got" do
+          expect(errors.first).to start_with("Incorrect headers — expected: Member ID,")
+          expect(errors.first).to include("got: Member ID, Wrong Header")
+        end
+      end
+
+      context "when the file is empty" do
+        let(:content) { "" }
+
+        it { is_expected.to eq(["File is empty"]) }
+      end
+
+      context "when the file has headers but no data rows" do
+        let(:content) { member_headers }
+
+        it { is_expected.to eq(["File has no data rows"]) }
+      end
     end
 
-    it "rejects binary input without raising" do
-      errors, = import("members", "\x89PNG\r\n\x1a\n\xFF\xFE".b)
-      expect(errors.first).to start_with("File is not valid CSV")
+    describe "row validation" do
+      context "when any row is invalid" do
+        let(:content) { members_csv(member_row, member_row(id: "SHORT", last: "")) }
+
+        it "rejects the whole file and writes nothing" do
+          expect(errors).to include("Row 3: Member ID must be exactly 8 alphanumeric characters")
+          expect(errors).to include("Row 3: Last Name can't be blank")
+          expect(Member.count).to eq(0)
+          expect(Upload.count).to eq(0)
+        end
+      end
+
+      context "when several rows have several problems" do
+        let(:content) do
+          members_csv(
+            member_row(phone: "bad-phone"),
+            member_row(id: "CD34EF56", zip: "1", gender: "X")
+          )
+        end
+
+        it "reports every error on every row at once" do
+          expect(errors).to contain_exactly(
+            "Row 2: Phone must match xxx-xxx-xxxx",
+            "Row 3: Zip must be exactly 5 digits",
+            "Row 3: Gender must be M, F, or U"
+          )
+        end
+      end
+
+      context "when a date is unparseable" do
+        let(:content) { members_csv(member_row(dob: "01/15/1990")) }
+
+        it "reports it honestly, not as a blank" do
+          expect(errors).to eq(["Row 2: Date of Birth is not a valid date (YYYY-MM-DD)"])
+        end
+      end
     end
 
-    it "rejects rows with the wrong number of columns, naming the row" do
-      errors, = import("members", members_csv(member_row, "AB12CD34,Mary"))
-      expect(errors).to eq(["Row 3 has 2 columns; expected 13"])
-      expect(Member.count).to eq(0)
-    end
+    describe "loading" do
+      context "with a valid members file" do
+        let(:content) { members_csv(member_row) }
 
-    it "rejects incorrect headers, showing expected and got" do
-      errors, = import("members", "Member ID,Wrong Header\nAB12CD34,x")
-      expect(errors.first).to start_with("Incorrect headers — expected: Member ID,")
-      expect(errors.first).to include("got: Member ID, Wrong Header")
-    end
+        it "loads the rows, records the upload, and counts" do
+          expect(errors).to be_empty
+          expect(importer.loaded).to eq(1)
+          expect(Member.count).to eq(1)
+          expect(Upload.last).to have_attributes(file_name: "test.csv", file_type: "members")
+        end
+      end
 
-    it "rejects an empty file" do
-      errors, = import("members", "")
-      expect(errors).to eq(["File is empty"])
-    end
+      context "with blank optional fields" do
+        let(:content) { members_csv(member_row(language: "", email: "")) }
 
-    it "rejects a file with headers but no data rows" do
-      errors, = import("members", member_headers)
-      expect(errors).to eq(["File has no data rows"])
-    end
-  end
+        it "stores them as nil" do
+          expect(errors).to be_empty
+          expect(Member.last.language).to be_nil
+          expect(Member.last.email).to be_nil
+        end
+      end
 
-  describe "row validation" do
-    it "rejects the whole file and writes nothing when any row is invalid" do
-      errors, = import("members", members_csv(member_row, member_row(id: "SHORT", last: "")))
-      expect(errors).to include("Row 3: Member ID must be exactly 8 alphanumeric characters")
-      expect(errors).to include("Row 3: Last Name can't be blank")
-      expect(Member.count).to eq(0)
-      expect(Upload.count).to eq(0)
-    end
+      context "with a duplicate member inside one file" do
+        let(:content) { members_csv(member_row(city: "Austin"), member_row(city: "Houston")) }
 
-    it "reports every error on every row at once" do
-      errors, = import("members", members_csv(
-        member_row(phone: "bad-phone"),
-        member_row(id: "CD34EF56", zip: "1", gender: "X")
-      ))
-      expect(errors).to contain_exactly(
-        "Row 2: Phone must match xxx-xxx-xxxx",
-        "Row 3: Zip must be exactly 5 digits",
-        "Row 3: Gender must be M, F, or U"
-      )
-    end
+        it "lets the last row win" do
+          expect(errors).to be_empty
+          expect(Member.count).to eq(1)
+          expect(Member.last.city).to eq("Houston")
+        end
+      end
 
-    it "reports an unparseable date honestly, not as a blank" do
-      errors, = import("members", members_csv(member_row(dob: "01/15/1990")))
-      expect(errors).to eq(["Row 2: Date of Birth is not a valid date (YYYY-MM-DD)"])
-    end
-  end
+      context "with boolean Active values" do
+        let(:file_type) { "conditions" }
+        let(:content) do
+          conditions_csv(
+            "AB12CD34,Type 2 diabetes,E11.9,",
+            "AB12CD34,Hypertension,I10,true"
+          )
+        end
 
-  describe "loading" do
-    it "loads a valid file, records the upload, and counts rows" do
-      errors, importer = import("members", members_csv(member_row), file_name: "members.csv")
-      expect(errors).to be_empty
-      expect(importer.loaded).to eq(1)
-      expect(Member.count).to eq(1)
-      expect(Upload.last).to have_attributes(file_name: "members.csv", file_type: "members")
-    end
-
-    it "stores blank optional fields as nil" do
-      import("members", members_csv(member_row(language: "", email: "")))
-      expect(Member.last.language).to be_nil
-      expect(Member.last.email).to be_nil
-    end
-
-    it "treats blank Active as false and recognizes true values" do
-      import("conditions", conditions_csv(
-        "AB12CD34,Type 2 diabetes,E11.9,",
-        "AB12CD34,Hypertension,I10,true"
-      ))
-      expect(Condition.find_by(code: "E11.9").active).to be(false)
-      expect(Condition.find_by(code: "I10").active).to be(true)
+        it "treats blank as false and recognizes true values" do
+          expect(errors).to be_empty
+          expect(Condition.find_by(code: "E11.9").active).to be(false)
+          expect(Condition.find_by(code: "I10").active).to be(true)
+        end
+      end
     end
   end
 
   describe "dedup and overwrite" do
-    it "overwrites on a matching member id" do
-      import("members", members_csv(member_row))
-      import("members", members_csv(member_row(phone: "555-999-0000")))
-      expect(Member.count).to eq(1)
-      expect(Member.last.phone).to eq("555-999-0000")
-    end
+    context "when a row matches an existing member id" do
+      before { import("members", members_csv(member_row)) }
 
-    it "overwrites on a matching identity quad, adopting the new member id" do
-      import("members", members_csv(member_row))
-      import("members", members_csv(member_row(id: "ZZ99YY88")))
-      expect(Member.count).to eq(1)
-      expect(Member.last.member_id).to eq("ZZ99YY88")
-    end
+      it "overwrites the member" do
+        import("members", members_csv(member_row(phone: "555-999-0000")))
 
-    it "prefers the member id match when the two keys point at different members" do
-      import("members", members_csv(
-        member_row,
-        member_row(id: "CD34EF56", first: "Jane", last: "Doe", dob: "1985-06-01", gender: "F")
-      ))
-      import("members", members_csv(
-        member_row(id: "AB12CD34", first: "Jane", last: "Doe", dob: "1985-06-01", gender: "F", city: "Dallas")
-      ))
-      expect(Member.count).to eq(2)
-      expect(Member.find_by(member_id: "AB12CD34").city).to eq("Dallas")
-      expect(Member.find_by(member_id: "CD34EF56").city).to eq("Austin")
-    end
-
-    it "re-keys conditions and medications when an identity match changes the member id" do
-      import("members", members_csv(member_row))
-      Condition.create!(member_id: "AB12CD34", diagnosis: "T2D", code: "E11.9")
-      Medication.create!(member_id: "AB12CD34", medication: "Metformin", code: "12345-678-90")
-
-      import("members", members_csv(member_row(id: "ZZ99YY88")))
-      expect(Condition.last.member_id).to eq("ZZ99YY88")
-      expect(Medication.last.member_id).to eq("ZZ99YY88")
-      expect(Member.last.conditions.count).to eq(1)
-    end
-
-    it "clears optional fields on overwrite (full replace)" do
-      import("members", members_csv(member_row(email: "mary@example.com")))
-      import("members", members_csv(member_row(email: "")))
-      expect(Member.last.email).to be_nil
-    end
-
-    it "lets the last duplicate row in a file win" do
-      errors, = import("members", members_csv(
-        member_row(city: "Austin"),
-        member_row(city: "Houston")
-      ))
-      expect(errors).to be_empty
-      expect(Member.count).to eq(1)
-      expect(Member.last.city).to eq("Houston")
-    end
-
-    it "overwrites children on (member id, code) so re-uploads are idempotent" do
-      import("conditions", conditions_csv("AB12CD34,Type 2 diabetes,E11.9,true"))
-      import("conditions", conditions_csv("AB12CD34,Type 2 diabetes mellitus,E11.9,false"))
-      expect(Condition.count).to eq(1)
-      expect(Condition.last.diagnosis).to eq("Type 2 diabetes mellitus")
-      expect(Condition.last.active).to be(false)
-    end
-
-    it "does not bump updated_at when re-uploading identical data" do
-      import("members", members_csv(member_row))
-      original = Member.last.updated_at
-
-      travel 1.day do
-        errors, = import("members", members_csv(member_row))
-        expect(errors).to be_empty
+        expect(Member.count).to eq(1)
+        expect(Member.last.phone).to eq("555-999-0000")
       end
-      expect(Member.last.updated_at).to eq(original)
+
+      it "clears optional fields on overwrite (full replace)" do
+        import("members", members_csv(member_row(email: "")))
+
+        expect(Member.last.email).to be_nil
+      end
+
+      it "does not bump updated_at when the data is identical" do
+        original = Member.last.updated_at
+
+        travel 1.day do
+          errors, = import("members", members_csv(member_row))
+          expect(errors).to be_empty
+        end
+
+        expect(Member.last.updated_at).to eq(original)
+      end
+    end
+
+    context "when a row matches an existing member by identity quad" do
+      before { import("members", members_csv(member_row)) }
+
+      it "overwrites and adopts the new member id" do
+        import("members", members_csv(member_row(id: "ZZ99YY88")))
+
+        expect(Member.count).to eq(1)
+        expect(Member.last.member_id).to eq("ZZ99YY88")
+      end
+
+      context "with existing conditions and medications" do
+        let!(:condition) { create(:condition, member_id: "AB12CD34") }
+        let!(:medication) { create(:medication, member_id: "AB12CD34") }
+
+        it "re-keys them to the new member id" do
+          import("members", members_csv(member_row(id: "ZZ99YY88")))
+
+          expect(condition.reload.member_id).to eq("ZZ99YY88")
+          expect(medication.reload.member_id).to eq("ZZ99YY88")
+          expect(Member.last.conditions.count).to eq(1)
+        end
+      end
+    end
+
+    context "when a row matches two different members via the two keys" do
+      before do
+        import("members", members_csv(
+          member_row,
+          member_row(id: "CD34EF56", first: "Jane", last: "Doe", dob: "1985-06-01", gender: "F")
+        ))
+      end
+
+      it "prefers the member id match" do
+        import("members", members_csv(
+          member_row(id: "AB12CD34", first: "Jane", last: "Doe", dob: "1985-06-01", gender: "F", city: "Dallas")
+        ))
+
+        expect(Member.count).to eq(2)
+        expect(Member.find_by(member_id: "AB12CD34").city).to eq("Dallas")
+        expect(Member.find_by(member_id: "CD34EF56").city).to eq("Austin")
+      end
+    end
+
+    context "when a condition row matches on (member id, code)" do
+      before { import("conditions", conditions_csv("AB12CD34,Type 2 diabetes,E11.9,true")) }
+
+      it "overwrites, making re-uploads idempotent" do
+        import("conditions", conditions_csv("AB12CD34,Type 2 diabetes mellitus,E11.9,false"))
+
+        expect(Condition.count).to eq(1)
+        expect(Condition.last.diagnosis).to eq("Type 2 diabetes mellitus")
+        expect(Condition.last.active).to be(false)
+      end
     end
   end
 end
