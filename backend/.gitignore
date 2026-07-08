@@ -1,0 +1,20 @@
+# Runtime artifacts; the committed .keep files preserve the empty directories.
+/log/*
+!/log/.keep
+/tmp/*
+!/tmp/.keep
+!/tmp/pids
+/tmp/pids/*
+!/tmp/pids/.keep
+/storage/*
+!/storage/.keep
+!/tmp/storage
+/tmp/storage/*
+!/tmp/storage/*/
+!/tmp/storage/*/.keep
+
+# Bundler local config
+/.bundle
+
+# Secrets — the credentials master key must never be committed.
+/config/master.key
