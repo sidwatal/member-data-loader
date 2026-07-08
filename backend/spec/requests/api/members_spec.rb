@@ -70,14 +70,15 @@ RSpec.describe "Api::Members", type: :request do
       expect(member.reload.phone).to eq("555-111-2222")
     end
 
-    it "keeps children attached across a member id change" do
-      create(:condition, member: member)
+    it "does not allow the member id to change" do
+      original_member_id = member.member_id
 
-      patch "/api/members/#{member.id}", params: { member: { member_id: "ZZ11XX22" } }, as: :json
+      patch "/api/members/#{member.id}",
+            params: { member: { member_id: "ZZ11XX22", city: "Newtown" } }, as: :json
 
       expect(response).to have_http_status(:ok)
-      expect(member.reload.member_id).to eq("ZZ11XX22")
-      expect(member.conditions.count).to eq(1)
+      expect(member.reload.member_id).to eq(original_member_id)
+      expect(member.city).to eq("Newtown")
     end
   end
 

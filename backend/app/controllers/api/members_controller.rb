@@ -42,8 +42,10 @@ module Api
 
     private
 
+    # member_id is deliberately not permitted: the business identity changes
+    # only through file loads, where quad-match overwrites handle it.
     def member_params
-      params.require(:member).permit(:member_id, :first_name, :last_name, :date_of_birth,
+      params.require(:member).permit(:first_name, :last_name, :date_of_birth,
                                      :gender, :language, :phone, :address1, :address2,
                                      :city, :state, :zip, :email)
     end

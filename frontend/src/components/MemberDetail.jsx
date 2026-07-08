@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { getJSON, sendJSON } from '../api'
 
 const MEMBER_FIELDS = [
-  { label: 'Member ID', key: 'member_id' },
+  { label: 'Member ID', key: 'member_id', readOnly: true },
   { label: 'First Name', key: 'first_name' },
   { label: 'Last Name', key: 'last_name' },
   { label: 'Date of Birth', key: 'date_of_birth', type: 'date' },
@@ -217,7 +217,12 @@ export default function MemberDetail({ id, onBack }) {
                     <input
                       type={field.type ?? 'text'}
                       value={form[field.key]}
-                      onChange={(event) => setForm({ ...form, [field.key]: event.target.value })}
+                      readOnly={field.readOnly}
+                      onChange={
+                        field.readOnly
+                          ? undefined
+                          : (event) => setForm({ ...form, [field.key]: event.target.value })
+                      }
                     />
                   )}
                 </label>
