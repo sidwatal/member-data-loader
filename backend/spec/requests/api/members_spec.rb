@@ -49,6 +49,35 @@ RSpec.describe "Api::Members", type: :request do
     end
   end
 
+  describe "PATCH /api/members/:id" do
+    let!(:member) { create(:member, phone: "555-111-2222") }
+
+    it "updates permitted fields" do
+      patch "/api/members/#{member.id}", params: { member: { phone: "555-999-8888" } }, as: :json
+
+      expect(response).to have_http_status(:ok)
+      expect(member.reload.phone).to eq("555-999-8888")
+    end
+
+    it "rejects invalid values with the validation messages" do
+      patch "/api/members/#{member.id}", params: { member: { phone: "nope" } }, as: :json
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.parsed_body["errors"]).to eq(["Phone must match xxx-xxx-xxxx"])
+      expect(member.reload.phone).to eq("555-111-2222")
+    end
+
+    it "keeps children attached across a member id change" do
+      create(:condition, member: member)
+
+      patch "/api/members/#{member.id}", params: { member: { member_id: "ZZ11XX22" } }, as: :json
+
+      expect(response).to have_http_status(:ok)
+      expect(member.reload.member_id).to eq("ZZ11XX22")
+      expect(member.conditions.count).to eq(1)
+    end
+  end
+
   describe "GET /api/members/:id" do
     let(:member) { create(:member) }
     let!(:condition) { create(:condition, member: member, code: "E11.9") }

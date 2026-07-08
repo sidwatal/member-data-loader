@@ -3,6 +3,6 @@ Rails.application.routes.draw do
 
   namespace :api do
     resources :uploads, only: [:create, :index]
-    resources :members, only: [:index, :show]
+    resources :members, only: [:index, :show, :update]
   end
 end
