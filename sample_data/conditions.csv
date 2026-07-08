@@ -1,0 +1,28 @@
+Member ID,Diagnosis,Code,Active
+M0000001,Type 2 diabetes mellitus,E11.9,true
+M0000002,Essential hypertension,I10,false
+M0000004,Low back pain,M54.5,true
+M0000005,Gastro-esophageal reflux disease,K21.9,false
+M0000007,Hyperlipidemia,E78.5,true
+M0000008,Urinary tract infection,N39.0,false
+M0000010,Essential hypertension,I10,true
+M0000011,Unspecified asthma,J45.909,false
+M0000013,Gastro-esophageal reflux disease,K21.9,true
+M0000014,Generalized anxiety disorder,F41.1,false
+M0000016,Urinary tract infection,N39.0,true
+M0000017,Type 2 diabetes mellitus,E11.9,false
+M0000019,Unspecified asthma,J45.909,true
+M0000020,Low back pain,M54.5,false
+M0000022,Generalized anxiety disorder,F41.1,true
+M0000023,Hyperlipidemia,E78.5,false
+M0000025,Type 2 diabetes mellitus,E11.9,true
+M0000026,Essential hypertension,I10,false
+M0000028,Low back pain,M54.5,true
+M0000029,Gastro-esophageal reflux disease,K21.9,false
+M0000031,Hyperlipidemia,E78.5,true
+M0000032,Urinary tract infection,N39.0,false
+M0000034,Essential hypertension,I10,true
+M0000035,Unspecified asthma,J45.909,false
+M0000037,Gastro-esophageal reflux disease,K21.9,true
+M0000038,Generalized anxiety disorder,F41.1,false
+M0000040,Urinary tract infection,N39.0,true
