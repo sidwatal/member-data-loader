@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import FilesTab from './components/FilesTab'
 
 export default function App() {
   const [tab, setTab] = useState('files')
@@ -14,7 +15,7 @@ export default function App() {
           Data
         </button>
       </nav>
-      {tab === 'files' ? <p>Files tab coming soon.</p> : <p>Data tab coming soon.</p>}
+      {tab === 'files' ? <FilesTab /> : <p>Data tab arrives in the next commit.</p>}
     </main>
   )
 }
