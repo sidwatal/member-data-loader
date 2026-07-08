@@ -20,10 +20,10 @@ const COLUMNS = [
   { key: 'phone', label: 'Phone', nowrap: true },
   { key: 'address', label: 'Address', render: formatAddress },
   {
-    key: 'updated_at',
+    key: 'loaded_at',
     label: 'Date Loaded',
     sortable: true,
-    render: (member) => new Date(member.updated_at).toLocaleDateString(),
+    render: (member) => new Date(member.loaded_at).toLocaleDateString(),
   },
 ]
 

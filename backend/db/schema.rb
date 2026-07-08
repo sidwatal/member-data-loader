@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_07_08_184836) do
+ActiveRecord::Schema[8.1].define(version: 2026_07_08_210700) do
   create_table "conditions", force: :cascade do |t|
     t.boolean "active", default: false, null: false
     t.string "code", null: false
@@ -44,6 +44,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_07_08_184836) do
     t.string "gender", null: false
     t.string "language"
     t.string "last_name", null: false
+    t.datetime "loaded_at", null: false
     t.string "member_id", null: false
     t.string "phone", null: false
     t.string "state", null: false

@@ -6,7 +6,7 @@ module Api
       "last_name" => :last_name,
       "date_of_birth" => :date_of_birth,
       "gender" => :gender,
-      "updated_at" => :updated_at,
+      "loaded_at" => :loaded_at,
     }.freeze
 
     def index

@@ -14,6 +14,7 @@ FactoryBot.define do
     state { Faker::Address.state_abbr }
     zip { format("%05d", rand(500..99_999)) }
     email { Faker::Internet.email }
+    loaded_at { Time.current }
   end
 
   factory :condition do

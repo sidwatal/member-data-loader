@@ -52,11 +52,14 @@ RSpec.describe "Api::Members", type: :request do
   describe "PATCH /api/members/:id" do
     let!(:member) { create(:member, phone: "555-111-2222") }
 
-    it "updates permitted fields" do
+    it "updates permitted fields without touching the load time" do
+      original_loaded_at = member.loaded_at
+
       patch "/api/members/#{member.id}", params: { member: { phone: "555-999-8888" } }, as: :json
 
       expect(response).to have_http_status(:ok)
       expect(member.reload.phone).to eq("555-999-8888")
+      expect(member.loaded_at).to eq(original_loaded_at)
     end
 
     it "rejects invalid values with the validation messages" do

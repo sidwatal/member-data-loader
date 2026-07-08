@@ -158,6 +158,7 @@ RSpec.describe CsvImporter do
           expect(errors).to be_empty
           expect(importer.loaded).to eq(1)
           expect(Member.count).to eq(1)
+          expect(Member.last.loaded_at).to be_present
           expect(Upload.last).to have_attributes(file_name: "test.csv", file_type: "members")
         end
       end

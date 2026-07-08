@@ -109,6 +109,11 @@ class CsvImporter
         # Assigns every column including nils — "overwrite" means full replace,
         # so a blank in the new file clears the stored value.
         record.assign_attributes(attrs)
+        # Date Loaded tracks loads only (manual edits bump updated_at instead);
+        # the changed? guard keeps idempotent re-uploads from moving it.
+        if @file_type == "members" && (record.new_record? || record.changed?)
+          record.loaded_at = Time.current
+        end
         record.save!
       end
     end
