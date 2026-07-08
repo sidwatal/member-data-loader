@@ -29,17 +29,25 @@ const COLUMNS = [
 
 export default function DataTab() {
   const [selectedId, setSelectedId] = useState(null)
+  const [refreshKey, setRefreshKey] = useState(0)
+
+  // Closing the detail refreshes the table so edits appear immediately.
+  const closeDetail = () => {
+    setSelectedId(null)
+    setRefreshKey((count) => count + 1)
+  }
 
   // The table stays mounted (hidden) while the detail is open, so its
   // search/sort/page state survives the round trip.
   return (
     <>
-      {selectedId && <MemberDetail id={selectedId} onBack={() => setSelectedId(null)} />}
+      {selectedId && <MemberDetail id={selectedId} onBack={closeDetail} />}
       <div className="card" hidden={selectedId != null}>
         <DataTable
           path="/members"
           columns={COLUMNS}
           searchPlaceholder="Search name or member ID…"
+          refreshKey={refreshKey}
           onRowAction={(member) => setSelectedId(member.id)}
           actionLabel="Edit"
         />

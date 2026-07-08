@@ -17,6 +17,17 @@ export async function getJSON(path, params = {}) {
   return response.json()
 }
 
+export async function sendJSON(method, path, body) {
+  const response = await fetch(`${API_BASE}${path}`, {
+    method,
+    headers: { 'Content-Type': 'application/json' },
+    body: body ? JSON.stringify(body) : undefined,
+  })
+  if (response.status === 204) return { ok: true, body: null }
+
+  return { ok: response.ok, body: await response.json() }
+}
+
 export async function uploadFile(fileType, file) {
   const formData = new FormData()
   formData.append('file_type', fileType)

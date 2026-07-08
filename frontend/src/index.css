@@ -150,11 +150,50 @@ th.sortable {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
   gap: 8px 24px;
+  margin-bottom: 16px;
 }
 
-.member-fields dt {
+.member-fields label {
   text-transform: uppercase;
-  letter-spacing: 1px;
+  letter-spacing: 0.5px;
   font-size: 12px;
   color: #868686;
+}
+
+.card table button {
+  width: auto;
+  padding: 4px 16px;
+  font-size: 14px;
+  margin-bottom: 0;
+}
+
+.card form > button {
+  width: auto;
+}
+
+.child-add-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.child-add-form input[type='text'] {
+  width: auto;
+  flex: 1 1 140px;
+  margin-bottom: 0;
+}
+
+.child-add-form button {
+  width: auto;
+  margin-bottom: 0;
+}
+
+.checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 0;
+  white-space: nowrap;
 }
