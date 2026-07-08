@@ -1,5 +1,5 @@
 class Condition < ApplicationRecord
   include ResolvesMember
 
-  validates :diagnosis, :code, presence: true
+  validates :member_external_id, :diagnosis, :code, presence: true
 end

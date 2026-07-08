@@ -84,7 +84,7 @@ namespace :sample_data do
       ["M0000001", "Essential hypertension", "I10", "true"],
       ["M0000002", "Low back pain", "M54.5", ""],
       ["M0000003", "", "E11.9", "true"],
-      ["M9999999", "Unknown member reference", "E11.9", "true"],
+      ["M0000004", "Hyperlipidemia", "", "true"],
     ])
     write.("medications_invalid_rows.csv", medication_header, [
       ["M0000001", "Metformin", "0093-1048-01", "500 mg", "oral", "daily"],

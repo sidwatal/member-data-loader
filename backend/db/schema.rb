@@ -10,15 +10,17 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_07_08_215116) do
+ActiveRecord::Schema[8.1].define(version: 2026_07_08_215809) do
   create_table "conditions", force: :cascade do |t|
     t.boolean "active", default: false, null: false
     t.string "code", null: false
     t.datetime "created_at", null: false
     t.string "diagnosis", null: false
-    t.integer "member_id", null: false
+    t.string "member_external_id", null: false
+    t.integer "member_id"
     t.datetime "updated_at", null: false
-    t.index ["member_id", "code"], name: "index_conditions_on_member_id_and_code", unique: true
+    t.index ["member_external_id", "code"], name: "index_conditions_on_member_external_id_and_code", unique: true
+    t.index ["member_id"], name: "index_conditions_on_member_id"
   end
 
   create_table "medications", force: :cascade do |t|
@@ -27,10 +29,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_07_08_215116) do
     t.string "dosage"
     t.string "frequency"
     t.string "medication", null: false
-    t.integer "member_id", null: false
+    t.string "member_external_id", null: false
+    t.integer "member_id"
     t.string "route"
     t.datetime "updated_at", null: false
-    t.index ["member_id", "code"], name: "index_medications_on_member_id_and_code", unique: true
+    t.index ["member_external_id", "code"], name: "index_medications_on_member_external_id_and_code", unique: true
+    t.index ["member_id"], name: "index_medications_on_member_id"
   end
 
   create_table "members", force: :cascade do |t|

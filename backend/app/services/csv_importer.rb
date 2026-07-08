@@ -9,10 +9,10 @@ class CsvImporter
       "City" => :city, "State" => :state, "Zip" => :zip, "Email" => :email,
     },
     "conditions" => {
-      "Member ID" => :external_member_id, "Diagnosis" => :diagnosis, "Code" => :code, "Active" => :active,
+      "Member ID" => :member_external_id, "Diagnosis" => :diagnosis, "Code" => :code, "Active" => :active,
     },
     "medications" => {
-      "Member ID" => :external_member_id, "Medication" => :medication, "Code" => :code,
+      "Member ID" => :member_external_id, "Medication" => :medication, "Code" => :code,
       "Dosage" => :dosage, "Route" => :route, "Frequency" => :frequency,
     },
   }.freeze
@@ -87,8 +87,6 @@ class CsvImporter
 
       messages = record.errors.filter_map do |error|
         next if bad_date && error.attribute == :date_of_birth
-        # The concern left member nil: name the external id, not "Member must exist".
-        next member_error_message(row_number, record) if error.attribute == :member
         "Row #{row_number}: #{@headers.key(error.attribute) || 'Record'} #{error.message}"
       end
       # An unparseable date was nil'd in coercion; report what was actually
@@ -141,27 +139,17 @@ class CsvImporter
     [attrs, bad_date]
   end
 
-  def member_error_message(row_number, record)
-    external_id = record.external_member_id
-    if external_id.blank?
-      "Row #{row_number}: Member ID can't be blank"
-    else
-      "Row #{row_number}: Member ID #{external_id} does not match any existing member"
-    end
-  end
-
   # The spec's dedup, overwrite on match. Members: by Member ID first, else
   # the identity quad — a row matching two different members via the two keys
-  # resolves in the ID match's favor. Children: (member, code), which makes
-  # re-uploading the same file idempotent. Member resolution itself lives in
-  # the ResolvesMember concern and runs when records validate/save.
+  # resolves in the ID match's favor. Children: (Member ID, code), which makes
+  # re-uploading the same file idempotent whether or not the member has loaded
+  # yet. Linking a child to its member lives in the ResolvesMember concern.
   def find_existing(attrs)
     if @file_type == "members"
       Member.find_by(member_external_id: attrs[:member_external_id]) ||
         Member.find_by(attrs.slice(:first_name, :last_name, :date_of_birth, :gender))
     else
-      member = Member.find_by(member_external_id: attrs[:external_member_id])
-      @model.find_by(member: member, code: attrs[:code])
+      @model.find_by(member_external_id: attrs[:member_external_id], code: attrs[:code])
     end
   end
 end

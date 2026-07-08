@@ -130,16 +130,6 @@ RSpec.describe CsvImporter do
         end
       end
 
-      context "when a child row references an unknown member" do
-        let(:file_type) { "conditions" }
-        let(:content) { conditions_csv("M9999999,Hyperlipidemia,E78.5,true") }
-
-        it "names the unmatched member id" do
-          expect(errors).to eq(["Row 2: Member ID M9999999 does not match any existing member"])
-          expect(Condition.count).to eq(0)
-        end
-      end
-
       context "when a child row has a blank member id" do
         let(:file_type) { "conditions" }
         let(:content) { conditions_csv(",Hyperlipidemia,E78.5,true") }
@@ -198,6 +188,16 @@ RSpec.describe CsvImporter do
           expect(member.medications.pluck(:medication)).to contain_exactly("Metformin", "Lisinopril")
           expect(Medication.find_by(medication: "Metformin").frequency).to be_nil
           expect(Medication.find_by(medication: "Lisinopril").dosage).to be_nil
+        end
+      end
+
+      context "when a child row references a member not yet loaded" do
+        let(:file_type) { "conditions" }
+        let(:content) { conditions_csv("M9999999,Hyperlipidemia,E78.5,true") }
+
+        it "loads it as an orphan holding the external member id" do
+          expect(errors).to be_empty
+          expect(Condition.last).to have_attributes(member_external_id: "M9999999", member: nil)
         end
       end
 
@@ -271,13 +271,6 @@ RSpec.describe CsvImporter do
       it "keeps children attached through the rename" do
         expect(Member.last.member_external_id).to eq("ZZ99YY88")
         expect(Member.last.conditions.pluck(:code)).to eq(["E78.5"])
-      end
-
-      it "rejects a stale child file naming the old member id" do
-        errors, = import("conditions", conditions_csv("AB12CD34,Hyperlipidemia,E78.5,true"))
-
-        expect(errors).to eq(["Row 2: Member ID AB12CD34 does not match any existing member"])
-        expect(Condition.count).to eq(1)
       end
 
       it "supports renaming back, children intact" do

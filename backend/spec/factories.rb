@@ -19,6 +19,7 @@ FactoryBot.define do
 
   factory :condition do
     member
+    member_external_id { member&.member_external_id }
     diagnosis { "Type 2 diabetes mellitus" }
     sequence(:code) { |n| "E11.#{n}" }
     active { false }
@@ -26,6 +27,7 @@ FactoryBot.define do
 
   factory :medication do
     member
+    member_external_id { member&.member_external_id }
     medication { "Metformin" }
     sequence(:code) { |n| format("0093-1048-%02d", n % 100) }
   end
