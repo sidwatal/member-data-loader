@@ -33,7 +33,9 @@ class CsvImporter
     @file_name = file_name
     # Uploads arrive binary-encoded; forcing UTF-8 makes invalid bytes raise a
     # catchable error inside CSV.parse instead of leaking into responses.
-    @content = content.to_s.dup.force_encoding(Encoding::UTF_8)
+    # Excel's "CSV UTF-8" export prepends a BOM, which would make the first
+    # header silently unmatchable — strip it.
+    @content = content.to_s.dup.force_encoding(Encoding::UTF_8).delete_prefix("\uFEFF")
     @headers = HEADERS.fetch(file_type)
     @model = MODELS.fetch(file_type)
   end
@@ -51,9 +53,7 @@ class CsvImporter
   private
 
   def structural_errors
-    # skip_blanks: every Excel export ends with a blank line; without this it
-    # would reject as a wrong-column-count row.
-    rows = CSV.parse(@content, skip_blanks: true)
+    rows = CSV.parse(@content)
     header_row, *data = rows
     return ["File is empty"] if header_row.nil?
 
@@ -61,20 +61,23 @@ class CsvImporter
     unless given.map(&:downcase) == @headers.keys.map(&:downcase)
       return ["Incorrect headers — expected: #{@headers.keys.join(', ')}; got: #{given.join(', ')}"]
     end
-    return ["File has no data rows"] if data.empty?
 
-    @data_rows = data
-    # Row numbers are i + 2 (header is row 1) so errors match a text editor.
-    data.each_with_index.filter_map do |row, i|
-      "Row #{i + 2} has #{row.size} columns; expected #{@headers.size}" if row.size != @headers.size
+    # Pair each data row with its physical line number (header = row 1) so
+    # error messages match what a text editor shows; blank lines (an Excel
+    # export artifact) are skipped but still counted. Both later passes
+    # iterate these pairs.
+    @data_rows = data.each_with_index.filter_map { |row, i| [row, i + 2] unless row.empty? }
+    return ["File has no data rows"] if @data_rows.empty?
+
+    @data_rows.filter_map do |row, number|
+      "Row #{number} has #{row.size} columns; expected #{@headers.size}" if row.size != @headers.size
     end
   rescue CSV::MalformedCSVError, ArgumentError => e
     ["File is not valid CSV: #{e.message}"]
   end
 
   def row_errors
-    @data_rows.each_with_index.flat_map do |row, i|
-      row_number = i + 2
+    @data_rows.flat_map do |row, row_number|
       attrs, bad_date = row_attrs(row)
 
       # Fresh unsaved instances (and no uniqueness validations on the models)
@@ -100,7 +103,7 @@ class CsvImporter
       Upload.create!(file_name: @file_name, file_type: @file_type)
       # Sequential on purpose: a later duplicate row's find_by sees the earlier
       # row's insert in this transaction — "last row wins" falls out of order.
-      @data_rows.each do |row|
+      @data_rows.each do |row, _row_number|
         attrs, _ = row_attrs(row)
         record = find_existing(attrs) || @model.new
         # Assigns every column including nils — "overwrite" means full replace,

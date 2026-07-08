@@ -2,9 +2,13 @@ module Api
   class MembersController < ApplicationController
     def index
       scope = Member.all
-      if params[:q].present?
-        q = "%#{ActiveRecord::Base.sanitize_sql_like(params[:q])}%"
-        scope = scope.where("member_id LIKE :q OR first_name LIKE :q OR last_name LIKE :q", q: q)
+      q = params[:q].to_s
+      if q.present?
+        term = "%#{ActiveRecord::Base.sanitize_sql_like(q)}%"
+        scope = scope.where(
+          "member_id LIKE :q ESCAPE '\\' OR first_name LIKE :q ESCAPE '\\' OR last_name LIKE :q ESCAPE '\\'",
+          q: term
+        )
       end
       render json: paginate(scope.order(:last_name, :first_name))
     end

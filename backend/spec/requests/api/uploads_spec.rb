@@ -23,7 +23,7 @@ RSpec.describe "Api::Uploads", type: :request do
       end
 
       it "rejects with the error list and writes nothing" do
-        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response).to have_http_status(:unprocessable_content)
         expect(response.parsed_body["errors"]).to eq(["Row 2: Phone must match xxx-xxx-xxxx"])
         expect(Member.count).to eq(0)
         expect(Upload.count).to eq(0)
@@ -34,7 +34,7 @@ RSpec.describe "Api::Uploads", type: :request do
       let(:params) { { file_type: "members" } }
 
       it "rejects with a specific message" do
-        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response).to have_http_status(:unprocessable_content)
         expect(response.parsed_body["errors"]).to eq(["No file provided"])
       end
     end
@@ -45,7 +45,7 @@ RSpec.describe "Api::Uploads", type: :request do
       end
 
       it "rejects with a specific message" do
-        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response).to have_http_status(:unprocessable_content)
         expect(response.parsed_body["errors"]).to eq(["Unknown file type"])
       end
     end
@@ -61,7 +61,7 @@ RSpec.describe "Api::Uploads", type: :request do
     end
 
     it "renders a clean 422 instead of a 500" do
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
       expect(response.parsed_body["errors"]).to eq(["Upload failed: the file conflicts with existing records"])
     end
   end

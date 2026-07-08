@@ -25,6 +25,10 @@ RSpec.describe CsvImporter do
     (["Member ID,Diagnosis,Code,Active"] + rows).join("\n")
   end
 
+  def medications_csv(*rows)
+    (["Member ID,Medication,Code,Dosage,Route,Frequency"] + rows).join("\n")
+  end
+
   describe "#call" do
     subject(:errors) { import_result.first }
 
@@ -118,6 +122,14 @@ RSpec.describe CsvImporter do
         end
       end
 
+      context "when a blank line precedes an invalid row" do
+        let(:content) { members_csv(member_row, "", member_row(id: "SHORT")) }
+
+        it "numbers errors by physical line, counting the blank" do
+          expect(errors).to eq(["Row 4: Member ID must be exactly 8 alphanumeric characters"])
+        end
+      end
+
       context "when a child row references an unknown member" do
         let(:file_type) { "conditions" }
         let(:content) { conditions_csv("M9999999,Hyperlipidemia,E78.5,true") }
@@ -167,6 +179,24 @@ RSpec.describe CsvImporter do
           expect(errors).to be_empty
           expect(Member.count).to eq(1)
           expect(Member.last.city).to eq("Houston")
+        end
+      end
+
+      context "with a medications file" do
+        let!(:member) { create(:member, member_id: "AB12CD34") }
+        let(:file_type) { "medications" }
+        let(:content) do
+          medications_csv(
+            "AB12CD34,Metformin,0093-1048-01,500 mg,oral,",
+            "AB12CD34,Lisinopril,0093-0128-01,,oral,daily"
+          )
+        end
+
+        it "loads rows, stores blank optionals as nil, and attaches to the member" do
+          expect(errors).to be_empty
+          expect(member.medications.pluck(:medication)).to contain_exactly("Metformin", "Lisinopril")
+          expect(Medication.find_by(medication: "Metformin").frequency).to be_nil
+          expect(Medication.find_by(medication: "Lisinopril").dosage).to be_nil
         end
       end
 
