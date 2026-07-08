@@ -28,7 +28,7 @@ function UploadResult({ result }) {
 
   return (
     <ul className="upload-errors">
-      {result.body.errors.map((error) => (
+      {(result.body.errors ?? ['Upload failed (server error)']).map((error) => (
         <li key={error}>{error}</li>
       ))}
     </ul>
@@ -47,10 +47,15 @@ export default function FilesTab() {
     if (!selectedFile) return
 
     setIsUploading(true)
-    const result = await uploadFile(fileType, selectedFile)
-    setUploadResult(result)
-    setIsUploading(false)
-    if (result.ok) setRefreshKey((count) => count + 1)
+    try {
+      const result = await uploadFile(fileType, selectedFile)
+      setUploadResult(result)
+      if (result.ok) setRefreshKey((count) => count + 1)
+    } catch {
+      setUploadResult({ ok: false, body: { errors: ['Upload failed — is the backend running?'] } })
+    } finally {
+      setIsUploading(false)
+    }
   }
 
   return (
