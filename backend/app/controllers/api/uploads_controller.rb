@@ -31,6 +31,9 @@ module Api
       else
         render json: { loaded: importer.loaded }, status: :created
       end
+    rescue ActiveRecord::RecordNotUnique
+      render json: { errors: ["Upload failed: the file conflicts with existing records"] },
+             status: :unprocessable_entity
     end
   end
 end

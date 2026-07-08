@@ -153,7 +153,13 @@ class CsvImporter
   end
 
   def rekey_children(old_id, new_id)
-    Condition.where(member_id: old_id).update_all(member_id: new_id)
-    Medication.where(member_id: old_id).update_all(member_id: new_id)
+    [Condition, Medication].each do |model|
+      # Stale re-uploads can leave orphans already keyed (new_id, code); the
+      # member's current rows win over them — same newest-data-wins rule as
+      # everywhere else.
+      moving_codes = model.where(member_id: old_id).select(:code)
+      model.where(member_id: new_id, code: moving_codes).delete_all
+      model.where(member_id: old_id).update_all(member_id: new_id)
+    end
   end
 end

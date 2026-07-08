@@ -222,6 +222,24 @@ RSpec.describe CsvImporter do
       end
     end
 
+    context "when a stale child file was re-uploaded after a rename" do
+      before do
+        import("members", members_csv(member_row))
+        import("conditions", conditions_csv("AB12CD34,Hyperlipidemia,E78.5,true"))
+        import("members", members_csv(member_row(id: "ZZ99YY88")))
+        import("conditions", conditions_csv("AB12CD34,Hyperlipidemia,E78.5,true"))
+      end
+
+      it "renames back over the stale orphan instead of crashing" do
+        errors, = import("members", members_csv(member_row))
+
+        expect(errors).to be_empty
+        expect(Member.last.member_id).to eq("AB12CD34")
+        expect(Condition.where(code: "E78.5").count).to eq(1)
+        expect(Condition.find_by(code: "E78.5").member_id).to eq("AB12CD34")
+      end
+    end
+
     context "when a row matches two different members via the two keys" do
       before do
         import("members", members_csv(

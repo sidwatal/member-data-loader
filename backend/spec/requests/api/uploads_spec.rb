@@ -49,6 +49,21 @@ RSpec.describe "Api::Uploads", type: :request do
         expect(response.parsed_body["errors"]).to eq(["Unknown file type"])
       end
     end
+
+  end
+
+  describe "POST /api/uploads when the importer raises on a record conflict" do
+    before do
+      allow_any_instance_of(CsvImporter).to receive(:call).and_raise(ActiveRecord::RecordNotUnique)
+      post "/api/uploads", params: {
+        file_type: "members", file: fixture_file_upload("members_valid.csv", "text/csv")
+      }
+    end
+
+    it "renders a clean 422 instead of a 500" do
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response.parsed_body["errors"]).to eq(["Upload failed: the file conflicts with existing records"])
+    end
   end
 
   describe "GET /api/uploads" do
