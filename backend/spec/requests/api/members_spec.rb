@@ -36,6 +36,17 @@ RSpec.describe "Api::Members", type: :request do
         expect(response.parsed_body["records"].first["member_id"]).to eq("T0000002")
       end
     end
+
+    context "when sorting by a whitelisted column" do
+      let!(:older) { create(:member, date_of_birth: "1950-01-01") }
+      let!(:younger) { create(:member, date_of_birth: "2000-01-01") }
+
+      it "orders the records" do
+        get "/api/members", params: { sort: "date_of_birth", dir: "asc" }
+
+        expect(response.parsed_body["records"].map { |r| r["id"] }).to eq([older.id, younger.id])
+      end
+    end
   end
 
   describe "GET /api/members/:id" do

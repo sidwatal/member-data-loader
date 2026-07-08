@@ -1,5 +1,14 @@
 module Api
   class MembersController < ApplicationController
+    SORTS = {
+      "member_id" => :member_id,
+      "first_name" => :first_name,
+      "last_name" => :last_name,
+      "date_of_birth" => :date_of_birth,
+      "gender" => :gender,
+      "updated_at" => :updated_at,
+    }.freeze
+
     def index
       scope = Member.all
       q = params[:q].to_s
@@ -10,7 +19,11 @@ module Api
           q: term
         )
       end
-      render json: paginate(scope.order(:last_name, :first_name))
+
+      sort = SORTS[params[:sort].to_s]
+      dir = params[:dir] == "asc" ? :asc : :desc
+      scope = sort ? scope.order(sort => dir) : scope.order(:last_name, :first_name)
+      render json: paginate(scope)
     end
 
     def show
