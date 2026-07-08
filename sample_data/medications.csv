@@ -1,31 +1,31 @@
 Member ID,Medication,Code,Dosage,Route,Frequency
-M0000001,Metformin,0093-1048-01,500 mg,oral,""
-M0000002,Lisinopril,0093-0128-01,"",oral,daily
-M0000003,Albuterol,0173-0682-20,90 mcg,inhalation,as needed
-M0000005,Sertraline,0049-4900-66,50 mg,oral,daily
-M0000006,Omeprazole,0186-5020-31,"",oral,daily
-M0000007,Metformin,0093-1048-01,500 mg,oral,""
-M0000009,Albuterol,0173-0682-20,90 mcg,inhalation,as needed
-M0000010,Atorvastatin,0071-0155-23,"",oral,""
-M0000011,Sertraline,0049-4900-66,50 mg,oral,daily
-M0000013,Metformin,0093-1048-01,500 mg,oral,""
-M0000014,Lisinopril,0093-0128-01,"",oral,daily
-M0000015,Albuterol,0173-0682-20,90 mcg,inhalation,as needed
-M0000017,Sertraline,0049-4900-66,50 mg,oral,daily
-M0000018,Omeprazole,0186-5020-31,"",oral,daily
-M0000019,Metformin,0093-1048-01,500 mg,oral,""
-M0000021,Albuterol,0173-0682-20,90 mcg,inhalation,as needed
-M0000022,Atorvastatin,0071-0155-23,"",oral,""
-M0000023,Sertraline,0049-4900-66,50 mg,oral,daily
-M0000025,Metformin,0093-1048-01,500 mg,oral,""
-M0000026,Lisinopril,0093-0128-01,"",oral,daily
-M0000027,Albuterol,0173-0682-20,90 mcg,inhalation,as needed
-M0000029,Sertraline,0049-4900-66,50 mg,oral,daily
-M0000030,Omeprazole,0186-5020-31,"",oral,daily
-M0000031,Metformin,0093-1048-01,500 mg,oral,""
-M0000033,Albuterol,0173-0682-20,90 mcg,inhalation,as needed
-M0000034,Atorvastatin,0071-0155-23,"",oral,""
-M0000035,Sertraline,0049-4900-66,50 mg,oral,daily
-M0000037,Metformin,0093-1048-01,500 mg,oral,""
-M0000038,Lisinopril,0093-0128-01,"",oral,daily
-M0000039,Albuterol,0173-0682-20,90 mcg,inhalation,as needed
+M0000011,Metformin,0093-1048-01,500 mg,oral,twice daily
+M0000012,Lisinopril,0093-0128-01,10 mg,oral,daily
+M0000013,Omeprazole,0186-5020-31,"",oral,""
+M0000014,Metformin,0093-1048-01,500 mg,oral,twice daily
+M0000015,Lisinopril,0093-0128-01,10 mg,oral,daily
+M0000016,Omeprazole,0186-5020-31,"",oral,""
+M0000017,Metformin,0093-1048-01,500 mg,oral,twice daily
+M0000018,Lisinopril,0093-0128-01,10 mg,oral,daily
+M0000019,Omeprazole,0186-5020-31,"",oral,""
+M0000020,Metformin,0093-1048-01,500 mg,oral,twice daily
+M0000021,Lisinopril,0093-0128-01,10 mg,oral,daily
+M0000022,Omeprazole,0186-5020-31,"",oral,""
+M0000023,Metformin,0093-1048-01,500 mg,oral,twice daily
+M0000024,Lisinopril,0093-0128-01,10 mg,oral,daily
+M0000025,Omeprazole,0186-5020-31,"",oral,""
+M0000026,Metformin,0093-1048-01,500 mg,oral,twice daily
+M0000027,Lisinopril,0093-0128-01,10 mg,oral,daily
+M0000028,Omeprazole,0186-5020-31,"",oral,""
+M0000029,Metformin,0093-1048-01,500 mg,oral,twice daily
+M0000030,Lisinopril,0093-0128-01,10 mg,oral,daily
+M0000031,Omeprazole,0186-5020-31,"",oral,""
+M0000032,Metformin,0093-1048-01,500 mg,oral,twice daily
+M0000033,Lisinopril,0093-0128-01,10 mg,oral,daily
+M0000034,Omeprazole,0186-5020-31,"",oral,""
+M0000035,Metformin,0093-1048-01,500 mg,oral,twice daily
+M0000036,Lisinopril,0093-0128-01,10 mg,oral,daily
+M0000037,Omeprazole,0186-5020-31,"",oral,""
+M0000038,Metformin,0093-1048-01,500 mg,oral,twice daily
+M0000039,Lisinopril,0093-0128-01,10 mg,oral,daily
+M0000040,Omeprazole,0186-5020-31,"",oral,""
