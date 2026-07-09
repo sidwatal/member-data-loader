@@ -7,7 +7,10 @@ namespace :sample_data do
 
     # Each run writes a self-contained set into its own folder — child files
     # reference that run's member ids, and earlier runs are never overwritten.
-    dir = File.expand_path("../sample_data/#{Time.current.strftime('%Y%m%d-%H%M%S')}", Rails.root)
+    # File names carry the run stamp too, so uploads from different runs stay
+    # distinguishable on the Files tab.
+    stamp = Time.current.strftime("%Y%m%d-%H%M%S")
+    dir = File.expand_path("../sample_data/#{stamp}", Rails.root)
     FileUtils.mkdir_p(dir)
 
     member_header     = ["Member ID", "First Name", "Last Name", "Date of Birth", "Gender",
@@ -31,6 +34,7 @@ namespace :sample_data do
             ["Ibuprofen", "0904-5577-60", "", "oral", ""]]
 
     write = ->(name, header, rows) do
+      name = name.sub(".csv", "-#{stamp}.csv")
       File.write(File.join(dir, name), CSV.generate { |csv| csv << header; rows.each { |r| csv << r } })
       puts "  #{File.basename(dir)}/#{name} (#{rows.size} rows)"
     end
@@ -110,9 +114,9 @@ namespace :sample_data do
     bad_header[6] = "Phone Number" # misspelled on purpose
     write.("members_bad_headers.csv", bad_header, [row.(members[0])])
 
-    File.write(File.join(dir, "malformed.csv"),
+    File.write(File.join(dir, "malformed-#{stamp}.csv"),
                "#{member_header.join(',')}\n\"unclosed quote,#{row.(members[0]).join(',')}")
-    puts "  #{File.basename(dir)}/malformed.csv (unparseable)"
+    puts "  #{File.basename(dir)}/malformed-#{stamp}.csv (unparseable)"
 
     write.("members_ragged_row.csv", member_header, [row.(members[0]), row.(members[1]).first(5)])
 
