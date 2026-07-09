@@ -1,2 +1,5 @@
 # macOS Finder artifacts, anywhere in the repo
 .DS_Store
+
+# Generated sample CSVs (bin/rails sample_data:generate)
+/sample_data/
